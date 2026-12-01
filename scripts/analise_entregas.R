@@ -25,20 +25,25 @@ dados <- data.frame(
   tempo    = as.numeric(difftime(entrega, compra, units = "days")),
   prazo    = as.numeric(difftime(prometida, compra, units = "days")),
   atrasado = as.Date(entrega, tz = "UTC") > as.Date(prometida, tz = "UTC"),
+  apos_0h  = entrega > prometida,
   ano      = format(compra, "%Y"),
-  mes      = format(compra, "%Y-%m")
+  mes      = format(compra, "%Y-%m"),
+  num_mes  = format(compra, "%m")
 )[which(validos), ]
 
 stopifnot(nrow(dados) > 0)
 
-dados2 <- subset(dados, ano %in% c("2017", "2018"))
-dados2$ano <- factor(dados2$ano)
+# Os pedidos de 2018 vão só até agosto. Para não misturar sazonalidade,
+# a comparação principal usa janeiro a agosto nos dois anos.
+anos <- subset(dados, ano %in% c("2017", "2018"))
+anos$ano <- factor(anos$ano)
+dados2 <- subset(anos, num_mes <= "08")
 
 # Shapiro-Wilk aceita no máximo 5000 observações
 set.seed(2026)
 amostra <- sample(dados$tempo, min(5000, nrow(dados)))
 
-# ---- 2. Estatísticas e testes ----
+# ---- 2. Funções ----
 resumo <- function(x) {
   c(n = length(x), media = mean(x), mediana = median(x), desvio = sd(x),
     minimo = min(x), q1 = unname(quantile(x, 0.25)),
@@ -46,6 +51,34 @@ resumo <- function(x) {
     assimetria = mean((x - mean(x))^3) / sd(x)^3)
 }
 
+# Escore médio usado pelo Fligner-Killeen: quanto maior, mais disperso
+dispersao <- function(x) {
+  desvio <- abs(x$tempo - ave(x$tempo, x$ano, FUN = median))
+  escore <- qnorm((1 + rank(desvio) / (nrow(x) + 1)) / 2)
+  tapply(escore, x$ano, mean)
+}
+
+comparar <- function(x) {
+  print(round(sapply(split(x$tempo, x$ano), resumo), 2))
+  cat("\nPrazo prometido médio (dias):\n")
+  print(round(tapply(x$prazo, x$ano, mean), 2))
+  cat("\nTaxa de atraso:\n")
+  print(round(tapply(x$atrasado, x$ano, mean), 4))
+  cat("\n-- Variâncias: teste F (supõe normalidade) --\n")
+  print(var.test(tempo ~ ano, data = x))
+  cat("-- Variâncias: Fligner-Killeen (robusto) --\n")
+  print(fligner.test(tempo ~ ano, data = x))
+  cat("Escore médio de dispersão (Fligner):\n")
+  print(round(dispersao(x), 3))
+  cat("\n-- Tempo médio: t de Welch --\n")
+  print(t.test(tempo ~ ano, data = x))
+  cat("-- Posição: Wilcoxon-Mann-Whitney --\n")
+  print(wilcox.test(tempo ~ ano, data = x))
+  cat("-- Proporção de atrasos --\n")
+  print(prop.test(table(x$ano, factor(x$atrasado, levels = c(TRUE, FALSE)))))
+}
+
+# ---- 3. Estatísticas e testes ----
 sink(file.path(pasta, "resultados.txt"))
 
 cat("Pedidos na base:", nrow(pedidos), "| usados na análise:", nrow(dados), "\n")
@@ -63,37 +96,31 @@ cat("\n== H0: taxa de atraso <= 5% (referência adotada no projeto) ==\n")
 print(binom.test(sum(dados$atrasado), nrow(dados), p = 0.05,
                  alternative = "greater"))
 
+cat("\n== Sensibilidade: outra referência (7%) ==\n")
+print(binom.test(sum(dados$atrasado), nrow(dados), p = 0.07,
+                 alternative = "greater"))
+
+cat("\n== Sensibilidade: atraso contado a partir da 0h do dia previsto ==\n")
+print(round(mean(dados$apos_0h), 4))
+
 cat("\n== Normalidade: tempo de entrega ==\n")
 print(shapiro.test(amostra))
 
 cat("\n== Normalidade: logaritmo do tempo ==\n")
 print(shapiro.test(log(amostra)))
 
-cat("\n== Resumo por ano (2017 e 2018) ==\n")
-print(round(sapply(split(dados2$tempo, dados2$ano), resumo), 2))
+cat("\n######## 2017 x 2018, JANEIRO A AGOSTO ########\n")
+comparar(dados2)
 
-cat("\n== Prazo prometido médio por ano (dias) ==\n")
-print(round(tapply(dados2$prazo, dados2$ano, mean), 2))
+cat("\n######## VERIFICAÇÃO: ANOS COMO ESTÃO NA BASE ########\n")
+comparar(anos)
 
-cat("\n== Variâncias: teste F (supõe normalidade) ==\n")
-print(var.test(tempo ~ ano, data = dados2))
-
-cat("\n== Variâncias: Fligner-Killeen (robusto) ==\n")
-print(fligner.test(tempo ~ ano, data = dados2))
-
-cat("\n== Tempo médio entre anos: t de Welch ==\n")
-print(t.test(tempo ~ ano, data = dados2))
-
-cat("\n== Tempo entre anos: Wilcoxon-Mann-Whitney ==\n")
-print(wilcox.test(tempo ~ ano, data = dados2))
-
-cat("\n== Proporção de atrasos entre anos ==\n")
-print(prop.test(table(dados2$ano,
-                      factor(dados2$atrasado, levels = c(TRUE, FALSE)))))
+cat("\n######## VERIFICAÇÃO: JAN-AGO SEM O 1% MAIS DEMORADO ########\n")
+comparar(subset(dados2, tempo <= quantile(dados$tempo, 0.99)))
 
 sink()
 
-# ---- 3. Gráficos ----
+# ---- 4. Gráficos ----
 salvar <- function(nome) {
   png(file.path(pasta, nome), width = 1600, height = 1000, res = 200)
 }
@@ -117,7 +144,7 @@ dev.off()
 
 salvar("3_boxplot_ano.png")
 boxplot(tempo ~ ano, data = dados2, outline = FALSE, col = "grey85",
-        main = "Tempo de entrega por ano (sem outliers)",
+        main = "Tempo de entrega, janeiro a agosto (sem outliers)",
         xlab = "Ano da compra", ylab = "Dias")
 dev.off()
 

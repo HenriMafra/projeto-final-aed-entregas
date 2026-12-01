@@ -40,6 +40,23 @@ probability of success
              0.0677309 
 
 
+== Sensibilidade: outra referência (7%) ==
+
+	Exact binomial test
+
+data:  sum(dados$atrasado) and nrow(dados)
+number of successes = 6534, number of trials = 96470, p-value = 0.9973
+alternative hypothesis: true probability of success is greater than 0.07
+95 percent confidence interval:
+ 0.06640459 1.00000000
+sample estimates:
+probability of success 
+             0.0677309 
+
+
+== Sensibilidade: atraso contado a partir da 0h do dia previsto ==
+[1] 0.0811
+
 == Normalidade: tempo de entrega ==
 
 	Shapiro-Wilk normality test
@@ -56,7 +73,86 @@ data:  log(amostra)
 W = 0.99511, p-value = 5.997e-12
 
 
-== Resumo por ano (2017 e 2018) ==
+######## 2017 x 2018, JANEIRO A AGOSTO ########
+               2017     2018
+n          21997.00 52777.00
+media         12.18    12.14
+mediana       10.44     9.48
+desvio         9.53     9.43
+minimo         0.53     0.86
+q1             7.10     6.13
+q3            14.86    15.25
+maximo       209.63   208.35
+assimetria     7.35     2.81
+
+Prazo prometido médio (dias):
+ 2017  2018 
+25.38 22.80 
+
+Taxa de atraso:
+  2017   2018 
+0.0350 0.0773 
+
+-- Variâncias: teste F (supõe normalidade) --
+
+	F test to compare two variances
+
+data:  tempo by ano
+F = 1.0212, num df = 21996, denom df = 52776, p-value = 0.06355
+alternative hypothesis: true ratio of variances is not equal to 1
+95 percent confidence interval:
+ 0.9988162 1.0442589
+sample estimates:
+ratio of variances 
+          1.021232 
+
+-- Variâncias: Fligner-Killeen (robusto) --
+
+	Fligner-Killeen test of homogeneity of variances
+
+data:  tempo by ano
+Fligner-Killeen:med chi-squared = 336.82, df = 1, p-value < 2.2e-16
+
+Escore médio de dispersão (Fligner):
+ 2017  2018 
+0.735 0.824 
+
+-- Tempo médio: t de Welch --
+
+	Welch Two Sample t-test
+
+data:  tempo by ano
+t = 0.60297, df = 40783, p-value = 0.5465
+alternative hypothesis: true difference in means between group 2017 and group 2018 is not equal to 0
+95 percent confidence interval:
+ -0.1034609  0.1954002
+sample estimates:
+mean in group 2017 mean in group 2018 
+          12.18366           12.13769 
+
+-- Posição: Wilcoxon-Mann-Whitney --
+
+	Wilcoxon rank sum test with continuity correction
+
+data:  tempo by ano
+W = 613332841, p-value < 2.2e-16
+alternative hypothesis: true location shift is not equal to 0
+
+-- Proporção de atrasos --
+
+	2-sample test for equality of proportions with continuity correction
+
+data:  table(x$ano, factor(x$atrasado, levels = c(TRUE, FALSE)))
+X-squared = 457.77, df = 1, p-value < 2.2e-16
+alternative hypothesis: two.sided
+95 percent confidence interval:
+ -0.04567025 -0.03894814
+sample estimates:
+    prop 1     prop 2 
+0.03495931 0.07726851 
+
+
+######## VERIFICAÇÃO: ANOS COMO ESTÃO NA BASE ########
                2017     2018
 n          43426.00 52777.00
 media         13.03    12.14
@@ -68,11 +164,15 @@ q3            15.98    15.25
 maximo       209.63   208.35
 assimetria     5.05     2.81
 
-== Prazo prometido médio por ano (dias) ==
+Prazo prometido médio (dias):
  2017  2018 
 24.68 22.80 
 
-== Variâncias: teste F (supõe normalidade) ==
+Taxa de atraso:
+  2017   2018 
+0.0565 0.0773 
+
+-- Variâncias: teste F (supõe normalidade) --
 
 	F test to compare two variances
 
@@ -85,16 +185,18 @@ sample estimates:
 ratio of variances 
           1.042821 
 
-
-== Variâncias: Fligner-Killeen (robusto) ==
+-- Variâncias: Fligner-Killeen (robusto) --
 
 	Fligner-Killeen test of homogeneity of variances
 
 data:  tempo by ano
 Fligner-Killeen:med chi-squared = 47.195, df = 1, p-value = 6.427e-12
 
+Escore médio de dispersão (Fligner):
+ 2017  2018 
+0.783 0.810 
 
-== Tempo médio entre anos: t de Welch ==
+-- Tempo médio: t de Welch --
 
 	Welch Two Sample t-test
 
@@ -107,8 +209,7 @@ sample estimates:
 mean in group 2017 mean in group 2018 
           13.02553           12.13769 
 
-
-== Tempo entre anos: Wilcoxon-Mann-Whitney ==
+-- Posição: Wilcoxon-Mann-Whitney --
 
 	Wilcoxon rank sum test with continuity correction
 
@@ -116,12 +217,11 @@ data:  tempo by ano
 W = 1266470315, p-value < 2.2e-16
 alternative hypothesis: true location shift is not equal to 0
 
-
-== Proporção de atrasos entre anos ==
+-- Proporção de atrasos --
 
 	2-sample test for equality of proportions with continuity correction
 
-data:  table(dados2$ano, factor(dados2$atrasado, levels = c(TRUE, FALSE)))
+data:  table(x$ano, factor(x$atrasado, levels = c(TRUE, FALSE)))
 X-squared = 162.27, df = 1, p-value < 2.2e-16
 alternative hypothesis: two.sided
 95 percent confidence interval:
@@ -129,4 +229,83 @@ alternative hypothesis: two.sided
 sample estimates:
     prop 1     prop 2 
 0.05648690 0.07726851 
+
+
+######## VERIFICAÇÃO: JAN-AGO SEM O 1% MAIS DEMORADO ########
+               2017     2018
+n          21840.00 52231.00
+media         11.70    11.65
+mediana       10.35     9.38
+desvio         6.70     7.95
+minimo         0.53     0.86
+q1             7.09     6.10
+q3            14.73    15.07
+maximo        46.02    46.05
+assimetria     1.47     1.44
+
+Prazo prometido médio (dias):
+ 2017  2018 
+25.33 22.73 
+
+Taxa de atraso:
+  2017   2018 
+0.0283 0.0681 
+
+-- Variâncias: teste F (supõe normalidade) --
+
+	F test to compare two variances
+
+data:  tempo by ano
+F = 0.70998, num df = 21839, denom df = 52230, p-value < 2.2e-16
+alternative hypothesis: true ratio of variances is not equal to 1
+95 percent confidence interval:
+ 0.6943347 0.7260559
+sample estimates:
+ratio of variances 
+         0.7099814 
+
+-- Variâncias: Fligner-Killeen (robusto) --
+
+	Fligner-Killeen test of homogeneity of variances
+
+data:  tempo by ano
+Fligner-Killeen:med chi-squared = 336.09, df = 1, p-value < 2.2e-16
+
+Escore médio de dispersão (Fligner):
+ 2017  2018 
+0.735 0.824 
+
+-- Tempo médio: t de Welch --
+
+	Welch Two Sample t-test
+
+data:  tempo by ano
+t = 1.0404, df = 48154, p-value = 0.2982
+alternative hypothesis: true difference in means between group 2017 and group 2018 is not equal to 0
+95 percent confidence interval:
+ -0.05254664  0.17143585
+sample estimates:
+mean in group 2017 mean in group 2018 
+          11.70445           11.64501 
+
+-- Posição: Wilcoxon-Mann-Whitney --
+
+	Wilcoxon rank sum test with continuity correction
+
+data:  tempo by ano
+W = 605081816, p-value < 2.2e-16
+alternative hypothesis: true location shift is not equal to 0
+
+-- Proporção de atrasos --
+
+	2-sample test for equality of proportions with continuity correction
+
+data:  table(x$ano, factor(x$atrasado, levels = c(TRUE, FALSE)))
+X-squared = 457.34, df = 1, p-value < 2.2e-16
+alternative hypothesis: two.sided
+95 percent confidence interval:
+ -0.04288123 -0.03665142
+sample estimates:
+    prop 1     prop 2 
+0.02829670 0.06806303 
 

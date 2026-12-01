@@ -42,7 +42,8 @@ No RStudio, também é possível abrir o script, clicar em **Source** e selecion
 5. **Testes de hipótese**, com α = 0,05:
    - taxa de atraso contra 5% (binomial exato), referência adotada no projeto e não uma meta da empresa;
    - normalidade do tempo e do seu logaritmo (Shapiro-Wilk, amostra de 5.000 pedidos, semente 2026);
-   - 2017 contra 2018: variâncias (F e Fligner-Killeen), tempo de entrega (t de Welch e Mann-Whitney) e proporção de atrasos.
+   - 2017 contra 2018: variâncias (F e Fligner-Killeen), tempo de entrega (t de Welch e Mann-Whitney) e proporção de atrasos. Como 2018 vai só até agosto, a comparação usa janeiro a agosto nos dois anos.
+6. **Verificação.** As comparações foram repetidas com os anos como estão na base e sem o 1% de entregas mais demoradas, além de outra referência de atraso (7%).
 
 ## Resultados
 
@@ -57,19 +58,28 @@ No RStudio, também é possível abrir o script, clicar em **Source** e selecion
 | Binomial (atraso ≤ 5%) | 6,77% (IC de 95%: 6,62% a 6,93%) | Rejeita H0 |
 | Shapiro-Wilk, tempo | W = 0,788 | Rejeita a normalidade |
 | Shapiro-Wilk, logaritmo | W = 0,995 | Rejeita a normalidade |
-| F (variâncias) | razão de 1,043 | Variâncias diferentes |
-| Fligner-Killeen | χ² = 47,20 | Variâncias diferentes |
-| t de Welch | 13,03 e 12,14 dias | Médias diferentes |
-| Mann-Whitney | W = 1,27×10⁹ | Há deslocamento |
-| Proporção de atrasos | 5,65% (2017) e 7,73% (2018) | Proporções diferentes |
+| F (variâncias), jan a ago | razão de 1,021; p = 0,064 | Não rejeita H0 |
+| Fligner-Killeen, jan a ago | χ² = 336,82; p &lt; 0,001 | Dispersão maior em 2018 |
+| t de Welch, jan a ago | 12,18 e 12,14 dias; p = 0,55 | Não rejeita H0 |
+| Mann-Whitney, jan a ago | W = 6,13×10⁸; p &lt; 0,001 | Há deslocamento |
+| Proporção de atrasos, jan a ago | 3,50% (2017) e 7,73% (2018); p &lt; 0,001 | Proporções diferentes |
 
-Todos os p-valores ficaram abaixo de 0,001. A saída completa está em [`resultados/resultados.txt`](resultados/resultados.txt).
+Nos três primeiros testes da tabela (binomial e Shapiro-Wilk), p &lt; 0,001. A saída completa está em [`resultados/resultados.txt`](resultados/resultados.txt).
+
+### Principais leituras
+
+- De janeiro a agosto, o tempo médio de entrega não mostrou mudança, mas a mediana caiu de 10,44 para 9,48 dias.
+- A taxa de atraso mais que dobrou, enquanto o prazo prometido médio caiu de 25,38 para 22,80 dias. Isso não demonstra causa.
+- Com todos os pedidos, o teste F não detecta diferença de dispersão, e o Fligner-Killeen detecta. Sem o 1% mais demorado, o F passa a apontar a mesma direção (razão de 0,71): poucos extremos escondiam a diferença.
+- Comparar 2017 inteiro com 2018 até agosto indicaria queda no tempo médio, efeito que desaparece quando se usam os mesmos meses.
+- A conclusão sobre atraso depende da referência: contra 7%, a hipótese nula não seria rejeitada.
+- Contando atraso a partir da 0h do dia previsto, a taxa seria de 8,11%.
 
 ![Histograma do tempo de entrega](resultados/1_histograma.png)
 
 ![Q-Q plot do tempo de entrega](resultados/2_qqplot.png)
 
-![Tempo de entrega por ano](resultados/3_boxplot_ano.png)
+![Tempo de entrega, janeiro a agosto](resultados/3_boxplot_ano.png)
 
 ![Taxa de atraso por mês](resultados/4_atraso_mensal.png)
 
@@ -77,7 +87,9 @@ Todos os p-valores ficaram abaixo de 0,001. A saída completa está em [`resulta
 
 - Os resultados valem para uma única empresa e para o período da base.
 - Pedidos cancelados ou não entregues ficam de fora.
-- O ano de 2018 está incompleto, então a comparação anual pode incluir efeitos sazonais.
+- Os pedidos de 2018 vão só até agosto, por isso a comparação anual usa os mesmos meses.
+- Os testes supõem observações independentes, o que é discutível em entregas feitas na mesma época.
+- Há poucas inconsistências de datas na base: 23 pedidos entregues antes da postagem e 166 postados antes da compra (a data de postagem não é usada).
 - Com tantas observações, diferenças pequenas já são estatisticamente significativas.
 
 ## Referências
