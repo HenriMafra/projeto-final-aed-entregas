@@ -1,0 +1,132 @@
+Pedidos na base: 99441 | usados na análise: 96470 
+
+== Tempo de entrega (dias) ==
+         n      media    mediana     desvio     minimo         q1         q3 
+  96470.00      12.56      10.22       9.55       0.53       6.77      15.72 
+    maximo assimetria 
+    209.63       3.83 
+
+== Prazo prometido (dias) ==
+         n      media    mediana     desvio     minimo         q1         q3 
+  96470.00      23.74      23.23       8.76       2.01      18.33      28.41 
+    maximo assimetria 
+    155.14       0.91 
+
+== Taxa de atraso, com IC de 95% ==
+
+	Exact binomial test
+
+data:  sum(dados$atrasado) and nrow(dados)
+number of successes = 6534, number of trials = 96470, p-value < 2.2e-16
+alternative hypothesis: true probability of success is not equal to 0.5
+95 percent confidence interval:
+ 0.06615305 0.06933480
+sample estimates:
+probability of success 
+             0.0677309 
+
+
+== H0: taxa de atraso <= 5% (referência adotada no projeto) ==
+
+	Exact binomial test
+
+data:  sum(dados$atrasado) and nrow(dados)
+number of successes = 6534, number of trials = 96470, p-value < 2.2e-16
+alternative hypothesis: true probability of success is greater than 0.05
+95 percent confidence interval:
+ 0.06640459 1.00000000
+sample estimates:
+probability of success 
+             0.0677309 
+
+
+== Normalidade: tempo de entrega ==
+
+	Shapiro-Wilk normality test
+
+data:  amostra
+W = 0.7884, p-value < 2.2e-16
+
+
+== Normalidade: logaritmo do tempo ==
+
+	Shapiro-Wilk normality test
+
+data:  log(amostra)
+W = 0.99511, p-value = 5.997e-12
+
+
+== Resumo por ano (2017 e 2018) ==
+               2017     2018
+n          43426.00 52777.00
+media         13.03    12.14
+mediana       11.03     9.48
+desvio         9.63     9.43
+minimo         0.53     0.86
+q1             7.34     6.13
+q3            15.98    15.25
+maximo       209.63   208.35
+assimetria     5.05     2.81
+
+== Prazo prometido médio por ano (dias) ==
+ 2017  2018 
+24.68 22.80 
+
+== Variâncias: teste F (supõe normalidade) ==
+
+	F test to compare two variances
+
+data:  tempo by ano
+F = 1.0428, num df = 43425, denom df = 52776, p-value = 4.663e-06
+alternative hypothesis: true ratio of variances is not equal to 1
+95 percent confidence interval:
+ 1.024269 1.061726
+sample estimates:
+ratio of variances 
+          1.042821 
+
+
+== Variâncias: Fligner-Killeen (robusto) ==
+
+	Fligner-Killeen test of homogeneity of variances
+
+data:  tempo by ano
+Fligner-Killeen:med chi-squared = 47.195, df = 1, p-value = 6.427e-12
+
+
+== Tempo médio entre anos: t de Welch ==
+
+	Welch Two Sample t-test
+
+data:  tempo by ano
+t = 14.365, df = 91907, p-value < 2.2e-16
+alternative hypothesis: true difference in means between group 2017 and group 2018 is not equal to 0
+95 percent confidence interval:
+ 0.7666985 1.0089688
+sample estimates:
+mean in group 2017 mean in group 2018 
+          13.02553           12.13769 
+
+
+== Tempo entre anos: Wilcoxon-Mann-Whitney ==
+
+	Wilcoxon rank sum test with continuity correction
+
+data:  tempo by ano
+W = 1266470315, p-value < 2.2e-16
+alternative hypothesis: true location shift is not equal to 0
+
+
+== Proporção de atrasos entre anos ==
+
+	2-sample test for equality of proportions with continuity correction
+
+data:  table(dados2$ano, factor(dados2$atrasado, levels = c(TRUE, FALSE)))
+X-squared = 162.27, df = 1, p-value < 2.2e-16
+alternative hypothesis: two.sided
+95 percent confidence interval:
+ -0.02394968 -0.01761354
+sample estimates:
+    prop 1     prop 2 
+0.05648690 0.07726851 
+
