@@ -7,7 +7,6 @@
 "Olist","pedidos","entrega antes da postagem",23,99441,0.023,"mantido e marcado"
 "Olist","pedidos","entrega demorou mais de 60 dias",306,99441,0.308,"mantido e marcado"
 "Olist","itens","frete igual a zero",383,112650,0.34,"mantido (pode ser frete grátis)"
-"Olist","itens","preço extremo (acima de Q3 + 3 IQR)",4074,112650,3.617,"mantido; usar mediana"
 "Olist","itens","limite de envio depois de 2018",4,112650,0.004,"mantido e marcado"
 "Olist","pedidos","pedido sem nenhum item",775,99441,0.779,"sem preço/frete no ouro"
 "Olist","pagamentos","tipo de pagamento não definido",3,103886,0.003,"mantido e marcado"

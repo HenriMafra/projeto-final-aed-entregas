@@ -60,12 +60,9 @@ guardar(o, "olist_pedidos")
 # ---- OLIST: itens ----
 it <- ler("olist", "olist_order_items_dataset.csv")
 it$shipping_limit_date <- dt(it$shipping_limit_date)
-lim <- quantile(it$price, 0.75) + 3 * IQR(it$price)
 it$flag_frete_zero <- it$freight_value == 0
-it$flag_preco_extremo <- it$price > lim
 it$flag_limite_envio_apos_2018 <- sim(it$shipping_limit_date > dt("2018-12-31 23:59:59"))
 anota("Olist", "itens", "frete igual a zero", sum(it$flag_frete_zero), nrow(it), "mantido (pode ser frete grátis)")
-anota("Olist", "itens", "preço extremo (acima de Q3 + 3 IQR)", sum(it$flag_preco_extremo), nrow(it), "mantido; usar mediana")
 anota("Olist", "itens", "limite de envio depois de 2018", sum(it$flag_limite_envio_apos_2018), nrow(it), "mantido e marcado")
 anota("Olist", "pedidos", "pedido sem nenhum item", sum(!o$order_id %in% it$order_id), n, "sem preço/frete no ouro")
 guardar(it, "olist_itens")

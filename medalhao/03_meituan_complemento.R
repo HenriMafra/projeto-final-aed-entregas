@@ -25,92 +25,61 @@ stopifnot(nrow(x) > 0, !anyDuplicated(x$order_id))
 d <- data.frame(
   tempo    = (x$arrive_time - x$platform_order_time) / 60,
   prazo    = (x$estimate_arrived_time - x$platform_order_time) / 60,
-  atraso   = (x$arrive_time - x$estimate_arrived_time) / 60,
   atrasado = x$arrive_time > x$estimate_arrived_time,
-  data     = x$data,
-  grupo    = factor(ifelse(format(x$data, "%u") %in% c("6", "7"),
-                           "fim de semana", "dia util"),
-                    levels = c("dia util", "fim de semana"))
+  data     = x$data
 )
 
 resumo <- function(v) {
-  c(n = length(v), media = mean(v), mediana = median(v), desvio = sd(v),
-    minimo = min(v), q1 = unname(quantile(v, 0.25)),
-    q3 = unname(quantile(v, 0.75)), maximo = max(v),
-    assimetria = mean((v - mean(v))^3) / sd(v)^3)
+  c(n = length(v), media = mean(v), mediana = median(v), variancia = var(v),
+    desvio = sd(v), minimo = min(v), maximo = max(v))
 }
 
-dispersao <- function(z) {
-  desvio <- abs(z$tempo - ave(z$tempo, z$grupo, FUN = median))
-  escore <- qnorm((1 + rank(desvio) / (nrow(z) + 1)) / 2)
-  tapply(escore, z$grupo, mean)
-}
-
-comparar <- function(z) {
-  print(round(sapply(split(z$tempo, z$grupo), resumo), 2))
-  cat("\nTaxa de atraso:\n")
-  print(round(tapply(z$atrasado, z$grupo, mean), 4))
-  cat("\n-- Teste F --\n")
-  print(var.test(tempo ~ grupo, data = z))
-  cat("-- Fligner-Killeen --\n")
-  print(fligner.test(tempo ~ grupo, data = z))
-  cat("Escore médio de dispersão:\n")
-  print(round(dispersao(z), 3))
-  cat("\n-- t de Welch --\n")
-  print(t.test(tempo ~ grupo, data = z))
-  cat("-- Mann-Whitney --\n")
-  print(wilcox.test(tempo ~ grupo, data = z))
-  cat("-- Proporção de atrasos --\n")
-  print(prop.test(table(z$grupo, factor(z$atrasado, levels = c(TRUE, FALSE)))))
-}
-
-set.seed(2026)
-amostra <- sample(d$tempo, 5000)
-
-# ---- 2. Estatísticas e testes ----
+# ---- 2. Estatísticas, intervalos e teste ----
 sink(file.path(pasta, "resultados_meituan.txt"))
 cat("Despachos na base:", nrow(m), "| entregues:", sum(entregue),
     "| agendados retirados:", sum(entregue & m$is_prebook == 1),
     "| fora do período:", sum(entregue & m$is_prebook == 0 & !no_periodo),
     "| usados:", nrow(d), "\n")
-cat("\n== Tempo de entrega (min) ==\n");  print(round(resumo(d$tempo), 2))
-cat("\n== Prazo prometido (min) ==\n");   print(round(resumo(d$prazo), 2))
-cat("\n== Minutos de atraso, só atrasados ==\n")
-print(round(resumo(d$atraso[d$atrasado]), 2))
-cat("\n== Folga média quando chega no prazo (min) ==\n")
-print(round(mean(-d$atraso[!d$atrasado]), 2))
-cat("\n== H0: taxa de atraso <= 5% ==\n")
-print(binom.test(sum(d$atrasado), nrow(d), p = 0.05, alternative = "greater"))
-cat("\n== Taxa de atraso, IC de 95% ==\n")
-print(binom.test(sum(d$atrasado), nrow(d))$conf.int)
-cat("\n== Atraso acima de 5 minutos ==\n"); print(round(mean(d$atraso > 5), 4))
-cat("\n== Taxa de atraso incluindo agendados ==\n")
-t_all <- m[entregue & no_periodo, ]
-print(round(mean(t_all$arrive_time > t_all$estimate_arrived_time), 4))
-cat("\n== Normalidade ==\n")
-print(shapiro.test(amostra)); print(shapiro.test(log(amostra)))
+cat("\n== Tempo de entrega (min) ==\n"); print(round(resumo(d$tempo), 2))
+cat("\n== Prazo prometido (min) ==\n");  print(round(resumo(d$prazo), 2))
+
+n <- nrow(d)
+z975 <- qnorm(0.975)
+cat("\n== IC 95% do tempo médio (min) ==\n")
+print(round(mean(d$tempo) + c(-1, 1) * z975 * sd(d$tempo) / sqrt(n), 2))
+
+p <- mean(d$atrasado)
+cat("\n== Taxa de atraso e IC 95% ==\n")
+print(round(c(p, p - z975 * sqrt(p * (1 - p) / n), p + z975 * sqrt(p * (1 - p) / n)), 4))
+
+p0 <- 0.05
+z <- (p - p0) / sqrt(p0 * (1 - p0) / n)
+cat("\n== Teste z: H0: p = 5% contra H1: p > 5% ==\n")
+valor_p <- pnorm(z, lower.tail = FALSE)
+cat("z =", round(z, 2), "| valor p",
+    if (valor_p < 0.001) "< 0,001" else paste("=", round(valor_p, 3)), "\n")
+
+cat("\n== O tempo se comporta como uma normal? (% até k desvios da média) ==\n")
+k <- abs(d$tempo - mean(d$tempo)) / sd(d$tempo)
+print(data.frame(desvios = 1:3,
+                 observado = round(100 * c(mean(k <= 1), mean(k <= 2), mean(k <= 3)), 2),
+                 modelo_normal = c(68.26, 95.46, 99.73)), row.names = FALSE)
+
 cat("\n== Por dia ==\n")
 print(data.frame(pedidos = as.vector(table(d$data)),
                  mediana = round(as.vector(tapply(d$tempo, d$data, median)), 2),
                  atraso = round(as.vector(tapply(d$atrasado, d$data, mean)), 4),
                  row.names = names(table(d$data))))
-cat("\n== Fim de semana com o DIA como unidade (8 dias) ==\n")
-por_dia <- aggregate(atrasado ~ data + grupo, data = d, FUN = mean)
-print(wilcox.test(atrasado ~ grupo, data = por_dia))
-cat("\n######## DIA ÚTIL x FIM DE SEMANA ########\n")
-comparar(d)
-cat("\n######## SEM O 1% MAIS DEMORADO ########\n")
-comparar(d[d$tempo <= quantile(d$tempo, 0.99), ])
 sink()
 
 # ---- 3. Gráficos ----
 salvar <- function(nome) {
   png(file.path(pasta, nome), width = 1600, height = 1000, res = 200)
 }
+classes <- seq(0, ceiling(max(d$tempo)) + 1, 1)
 
 salvar("m1_histograma.png")
-hist(d$tempo, breaks = seq(0, ceiling(max(d$tempo)) + 1, 1),
-     xlim = c(0, quantile(d$tempo, 0.995)), col = "grey80", border = "white",
+hist(d$tempo, breaks = classes, xlim = c(0, 90), col = "grey80", border = "white",
      main = "Meituan: tempo de entrega", xlab = "Minutos", ylab = "Pedidos")
 abline(v = median(d$tempo), col = "navy", lwd = 2, lty = 2)
 abline(v = median(d$prazo), col = "firebrick", lwd = 2)
@@ -118,10 +87,12 @@ legend("topright", c("Mediana da entrega", "Mediana do prazo"),
        col = c("navy", "firebrick"), lwd = 2, lty = c(2, 1), bty = "n")
 dev.off()
 
-salvar("m2_qqplot.png")
-qqnorm(amostra, main = "Meituan: Q-Q plot do tempo de entrega",
-       xlab = "Quantis teóricos", ylab = "Quantis observados", pch = 20)
-qqline(amostra, col = "firebrick", lwd = 2)
+salvar("m2_histograma_normal.png")
+hist(d$tempo, breaks = classes, freq = FALSE, xlim = c(-10, 90), col = "grey80",
+     border = "white", main = "Meituan: dados e modelo normal",
+     xlab = "Minutos", ylab = "Densidade")
+curve(dnorm(x, mean(d$tempo), sd(d$tempo)), add = TRUE, col = "firebrick",
+      lwd = 2, n = 500)
 dev.off()
 
 salvar("m3_atraso_diario.png")

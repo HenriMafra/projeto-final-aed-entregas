@@ -34,48 +34,69 @@ dados <- data.frame(
 stopifnot(nrow(dados) > 0)
 
 # Os pedidos de 2018 vão só até agosto. Para não misturar sazonalidade,
-# a comparação principal usa janeiro a agosto nos dois anos.
-anos <- subset(dados, ano %in% c("2017", "2018"))
-anos$ano <- factor(anos$ano)
-dados2 <- subset(anos, num_mes <= "08")
+# a comparação usa janeiro a agosto nos dois anos.
+jan_ago <- subset(dados, ano %in% c("2017", "2018") & num_mes <= "08")
 
-# Shapiro-Wilk aceita no máximo 5000 observações
-set.seed(2026)
-amostra <- sample(dados$tempo, min(5000, nrow(dados)))
-
-# ---- 2. Funções ----
+# ---- 2. Funções (fórmulas vistas em aula) ----
 resumo <- function(x) {
-  c(n = length(x), media = mean(x), mediana = median(x), desvio = sd(x),
-    minimo = min(x), q1 = unname(quantile(x, 0.25)),
-    q3 = unname(quantile(x, 0.75)), maximo = max(x),
-    assimetria = mean((x - mean(x))^3) / sd(x)^3)
+  c(n = length(x), media = mean(x), mediana = median(x), variancia = var(x),
+    desvio = sd(x), minimo = min(x), maximo = max(x))
 }
 
-# Escore médio usado pelo Fligner-Killeen: quanto maior, mais disperso
-dispersao <- function(x) {
-  desvio <- abs(x$tempo - ave(x$tempo, x$ano, FUN = median))
-  escore <- qnorm((1 + rank(desvio) / (nrow(x) + 1)) / 2)
-  tapply(escore, x$ano, mean)
+formatar_p <- function(v) if (v < 0.001) "< 0,001" else sprintf("= %.3f", v)
+
+# Intervalo de confiança de 95%: proporção e média (amostra grande)
+ic_proporcao <- function(p, n) p + c(-1, 1) * qnorm(0.975) * sqrt(p * (1 - p) / n)
+ic_media <- function(x) mean(x) + c(-1, 1) * qnorm(0.975) * sd(x) / sqrt(length(x))
+
+# Teste z para uma proporção (amostra grande)
+teste_proporcao <- function(p, p0, n, alternativa = "bilateral") {
+  z <- (p - p0) / sqrt(p0 * (1 - p0) / n)
+  valor_p <- if (alternativa == "maior") pnorm(z, lower.tail = FALSE) else 2 * pnorm(-abs(z))
+  cat(sprintf("p amostral = %.4f | p0 = %.4f | n = %d | z = %.2f | valor p %s\n",
+              p, p0, n, z, formatar_p(valor_p)))
 }
 
+# Teste t para uma média, variância desconhecida
+teste_media <- function(x, mu0) {
+  n <- length(x)
+  t0 <- (mean(x) - mu0) / (sd(x) / sqrt(n))
+  cat(sprintf("média = %.4f | mu0 = %.4f | n = %d | t = %.2f | t crítico = %.2f | valor p %s\n",
+              mean(x), mu0, n, t0, qt(0.975, n - 1), formatar_p(2 * pt(-abs(t0), n - 1))))
+}
+
+# Teste qui-quadrado para uma variância (supõe população normal)
+teste_variancia <- function(x, sigma2_0) {
+  n <- length(x)
+  q <- (n - 1) * var(x) / sigma2_0
+  valor_p <- 2 * min(pchisq(q, n - 1), pchisq(q, n - 1, lower.tail = FALSE))
+  cat(sprintf("s2 = %.2f | sigma2_0 = %.2f | n = %d | X2 = %.0f | região crítica: X2 < %.0f ou X2 > %.0f | valor p %s\n",
+              var(x), sigma2_0, n, q, qchisq(0.025, n - 1), qchisq(0.975, n - 1), formatar_p(valor_p)))
+}
+
+# Proporção observada a até k desvios-padrão da média, contra o modelo normal
+comparar_normal <- function(x) {
+  z <- abs(x - mean(x)) / sd(x)
+  tabela <- data.frame(
+    intervalo = c("média ± 1 desvio", "média ± 2 desvios", "média ± 3 desvios"),
+    observado = round(100 * c(mean(z <= 1), mean(z <= 2), mean(z <= 3)), 2),
+    modelo_normal = c(68.26, 95.46, 99.73))
+  print(tabela, row.names = FALSE)
+}
+
+# 2017 é tratado como valor de referência (como em um "antes e depois")
 comparar <- function(x) {
-  print(round(sapply(split(x$tempo, x$ano), resumo), 2))
-  cat("\nPrazo prometido médio (dias):\n")
-  print(round(tapply(x$prazo, x$ano, mean), 2))
-  cat("\nTaxa de atraso:\n")
-  print(round(tapply(x$atrasado, x$ano, mean), 4))
-  cat("\n-- Variâncias: teste F (supõe normalidade) --\n")
-  print(var.test(tempo ~ ano, data = x))
-  cat("-- Variâncias: Fligner-Killeen (robusto) --\n")
-  print(fligner.test(tempo ~ ano, data = x))
-  cat("Escore médio de dispersão (Fligner):\n")
-  print(round(dispersao(x), 3))
-  cat("\n-- Tempo médio: t de Welch --\n")
-  print(t.test(tempo ~ ano, data = x))
-  cat("-- Posição: Wilcoxon-Mann-Whitney --\n")
-  print(wilcox.test(tempo ~ ano, data = x))
-  cat("-- Proporção de atrasos --\n")
-  print(prop.test(table(x$ano, factor(x$atrasado, levels = c(TRUE, FALSE)))))
+  a <- x[x$ano == "2017", ]
+  b <- x[x$ano == "2018", ]
+  print(round(cbind("2017" = resumo(a$tempo), "2018" = resumo(b$tempo)), 2))
+  cat("\nPrazo prometido médio (dias):", round(mean(a$prazo), 2), "(2017) e",
+      round(mean(b$prazo), 2), "(2018)\n")
+  cat("\n-- Média de 2018 igual à de 2017? (teste t) --\n")
+  teste_media(b$tempo, mean(a$tempo))
+  cat("-- Variância de 2018 igual à de 2017? (qui-quadrado) --\n")
+  teste_variancia(b$tempo, var(a$tempo))
+  cat("-- Proporção de atrasos de 2018 igual à de 2017? (teste z) --\n")
+  teste_proporcao(mean(b$atrasado), mean(a$atrasado), nrow(b))
 }
 
 # ---- 3. Estatísticas e testes ----
@@ -85,38 +106,41 @@ cat("Pedidos na base:", nrow(pedidos), "| usados na análise:", nrow(dados), "\n
 
 cat("\n== Tempo de entrega (dias) ==\n")
 print(round(resumo(dados$tempo), 2))
+cat("IC 95% da média:", round(ic_media(dados$tempo), 2), "\n")
 
 cat("\n== Prazo prometido (dias) ==\n")
 print(round(resumo(dados$prazo), 2))
 
-cat("\n== Taxa de atraso, com IC de 95% ==\n")
-print(binom.test(sum(dados$atrasado), nrow(dados)))
+n <- nrow(dados)
+p_atraso <- mean(dados$atrasado)
+cat("\n== Taxa de atraso ==\n")
+cat("Atrasados:", sum(dados$atrasado), "| proporção:", round(p_atraso, 4),
+    "| IC 95%:", round(ic_proporcao(p_atraso, n), 4), "\n")
 
-cat("\n== H0: taxa de atraso <= 5% (referência adotada no projeto) ==\n")
-print(binom.test(sum(dados$atrasado), nrow(dados), p = 0.05,
-                 alternative = "greater"))
+cat("\n== H0: p = 5% contra H1: p > 5% (referência adotada no projeto) ==\n")
+teste_proporcao(p_atraso, 0.05, n, "maior")
 
 cat("\n== Sensibilidade: outra referência (7%) ==\n")
-print(binom.test(sum(dados$atrasado), nrow(dados), p = 0.07,
-                 alternative = "greater"))
+teste_proporcao(p_atraso, 0.07, n, "maior")
 
 cat("\n== Sensibilidade: atraso contado a partir da 0h do dia previsto ==\n")
 print(round(mean(dados$apos_0h), 4))
 
-cat("\n== Normalidade: tempo de entrega ==\n")
-print(shapiro.test(amostra))
-
-cat("\n== Normalidade: logaritmo do tempo ==\n")
-print(shapiro.test(log(amostra)))
+cat("\n== O tempo de entrega se comporta como uma normal? ==\n")
+comparar_normal(dados$tempo)
+cat("Probabilidade de tempo negativo no modelo normal:",
+    round(pnorm(0, mean(dados$tempo), sd(dados$tempo)), 4), "\n")
 
 cat("\n######## 2017 x 2018, JANEIRO A AGOSTO ########\n")
-comparar(dados2)
+comparar(jan_ago)
+
+limite <- sort(dados$tempo)[floor(0.99 * n)]
+cat("\n######## VERIFICAÇÃO: SEM O 1% MAIS DEMORADO (acima de",
+    round(limite, 1), "dias) ########\n")
+comparar(subset(jan_ago, tempo <= limite))
 
 cat("\n######## VERIFICAÇÃO: ANOS COMO ESTÃO NA BASE ########\n")
-comparar(anos)
-
-cat("\n######## VERIFICAÇÃO: JAN-AGO SEM O 1% MAIS DEMORADO ########\n")
-comparar(subset(dados2, tempo <= quantile(dados$tempo, 0.99)))
+comparar(subset(dados, ano %in% c("2017", "2018")))
 
 sink()
 
@@ -124,28 +148,36 @@ sink()
 salvar <- function(nome) {
   png(file.path(pasta, nome), width = 1600, height = 1000, res = 200)
 }
+corte <- 50  # eixo limitado a 50 dias para facilitar a leitura
+classes <- seq(0, ceiling(max(dados$tempo)), 1)
 
 salvar("1_histograma.png")
-hist(dados$tempo, breaks = seq(0, ceiling(max(dados$tempo)), 1),
-     xlim = c(0, quantile(dados$tempo, 0.99)), col = "grey80", border = "white",
-     main = "Distribuição do tempo de entrega", xlab = "Dias",
-     ylab = "Pedidos")
+hist(dados$tempo, breaks = classes, xlim = c(0, corte), col = "grey80",
+     border = "white", main = "Distribuição do tempo de entrega",
+     xlab = "Dias", ylab = "Pedidos")
 abline(v = mean(dados$tempo), col = "firebrick", lwd = 2)
 abline(v = median(dados$tempo), col = "navy", lwd = 2, lty = 2)
 legend("topright", c("Média", "Mediana"), col = c("firebrick", "navy"),
        lwd = 2, lty = c(1, 2), bty = "n")
 dev.off()
 
-salvar("2_qqplot.png")
-qqnorm(amostra, main = "Q-Q plot do tempo de entrega",
-       xlab = "Quantis teóricos", ylab = "Quantis observados", pch = 20)
-qqline(amostra, col = "firebrick", lwd = 2)
+salvar("2_histograma_normal.png")
+hist(dados$tempo, breaks = classes, freq = FALSE, xlim = c(-15, corte),
+     col = "grey80", border = "white", main = "Dados e modelo normal",
+     xlab = "Dias", ylab = "Densidade")
+curve(dnorm(x, mean(dados$tempo), sd(dados$tempo)), add = TRUE,
+      col = "firebrick", lwd = 2, n = 500)
+legend("topright", "Normal com a mesma média e desvio", col = "firebrick",
+       lwd = 2, bty = "n")
 dev.off()
 
-salvar("3_boxplot_ano.png")
-boxplot(tempo ~ ano, data = dados2, outline = FALSE, col = "grey85",
-        main = "Tempo de entrega, janeiro a agosto (sem outliers)",
-        xlab = "Ano da compra", ylab = "Dias")
+salvar("3_histograma_ano.png")
+par(mfrow = c(2, 1), mar = c(4, 4, 2, 1))
+for (a in c("2017", "2018")) {
+  hist(jan_ago$tempo[jan_ago$ano == a], breaks = classes, freq = FALSE,
+       xlim = c(0, corte), ylim = c(0, 0.08), col = "grey75", border = "white",
+       main = paste("Janeiro a agosto de", a), xlab = "Dias", ylab = "Densidade")
+}
 dev.off()
 
 taxa <- tapply(dados$atrasado, dados$mes, mean)
