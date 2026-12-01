@@ -1,86 +1,52 @@
-Pedidos na base: 99441 | usados na análise: 96470 
 
-== Tempo de entrega (dias) ==
-        n     media   mediana variancia    desvio    minimo    maximo 
- 96470.00     12.56     10.22     91.13      9.55      0.53    209.63 
-IC 95% da média: 12.5 12.62 
+========== SLIDE 3 - Base de pedidos ==========
+Pedidos na base: 99.441 
+Pedidos usados na análise: 96.470 
 
-== Prazo prometido (dias) ==
-        n     media   mediana variancia    desvio    minimo    maximo 
- 96470.00     23.74     23.23     76.76      8.76      2.01    155.14 
+========== SLIDE 7 - Estatísticas descritivas ==========
+                     Tempo de entrega Prazo prometido
+Média (dias)         12,56            23,74          
+Mediana (dias)       10,22            23,23          
+Desvio-padrão (dias) 9,55             8,76           
+Variância (dias²)    91,13            76,76          
+Mínimo (dias)        0,53             2,01           
+Máximo (dias)        209,63           155,14         
 
-== Taxa de atraso ==
-Atrasados: 6534 | proporção: 0.0677 | IC 95%: 0.0661 0.0693 
+========== SLIDE 9 - Dados e modelo normal ==========
+   Intervalo Dados Normal
+  ± 1 desvio 83,8%  68,3%
+ ± 2 desvios 96,0%  95,5%
+ ± 3 desvios 98,4%  99,7%
+Chance de tempo negativo na normal: 9,4% 
 
-== H0: p = 5% contra H1: p > 5% (referência adotada no projeto) ==
-p amostral = 0.0677 | p0 = 0.0500 | n = 96470 | z = 25.27 | valor p < 0,001
+========== SLIDE 10 - Taxa de atraso ==========
+Pedidos atrasados: 6.534 
+Taxa de atraso: 6,77% | IC de 95%: 6,61% a 6,93% 
+H0: p = 5%  contra  H1: p > 5% (referência adotada no projeto)
+  z = 25,27 | p < 0,001 | rejeita H0 
+H0: p = 7%  contra  H1: p > 7% (outra referência)
+  z = -2,76 | p = 0,997 | não rejeita H0 
 
-== Sensibilidade: outra referência (7%) ==
-p amostral = 0.0677 | p0 = 0.0700 | n = 96470 | z = -2.76 | valor p = 0.997
+========== SLIDE 11 - 2017 x 2018 ==========
+               Medida  2017  2018
+   Tempo médio (dias) 12,18 12,14
+       Taxa de atraso 3,50% 7,73%
+ Tempo mediano (dias) 10,44  9,48
+   Prazo médio (dias) 25,38 22,80
+Média de 2018 igual à de 2017?
+  t = -1,12 | p = 0,263 | não rejeita H0 
+Taxa de atraso de 2018 igual à de 2017?
+  z = 52,92 | p < 0,001 | rejeita H0 
 
-== Sensibilidade: atraso contado a partir da 0h do dia previsto ==
-[1] 0.0811
+========== SLIDE 12 - Variância de 2018 igual à de 2017? ==========
+Todos os pedidos: variância de 90,80 em 2017 e 88,91 em 2018
+  qui-quadrado = 51.679 | rejeita abaixo de 52.141 ou acima de 53.415 | p < 0,001 | rejeita H0 
+Sem o 1% mais demorado: variância de 44,87 em 2017 e 63,20 em 2018
+  qui-quadrado = 73.565 | rejeita abaixo de 51.598 ou acima de 52.865 | p < 0,001 | rejeita H0 
 
-== O tempo de entrega se comporta como uma normal? ==
-         intervalo observado modelo_normal
-  média ± 1 desvio     83.79         68.26
- média ± 2 desvios     95.98         95.46
- média ± 3 desvios     98.37         99.73
-Probabilidade de tempo negativo no modelo normal: 0.0942 
-
-######## 2017 x 2018, JANEIRO A AGOSTO ########
-              2017     2018
-n         21997.00 52777.00
-media        12.18    12.14
-mediana      10.44     9.48
-variancia    90.80    88.91
-desvio        9.53     9.43
-minimo        0.53     0.86
-maximo      209.63   208.35
-
-Prazo prometido médio (dias): 25.38 (2017) e 22.8 (2018)
-
--- Média de 2018 igual à de 2017? (teste t) --
-média = 12.1377 | mu0 = 12.1837 | n = 52777 | t = -1.12 | t crítico = 1.96 | valor p = 0.263
--- Variância de 2018 igual à de 2017? (qui-quadrado) --
-s2 = 88.91 | sigma2_0 = 90.80 | n = 52777 | X2 = 51679 | região crítica: X2 < 52141 ou X2 > 53415 | valor p < 0,001
--- Proporção de atrasos de 2018 igual à de 2017? (teste z) --
-p amostral = 0.0773 | p0 = 0.0350 | n = 52777 | z = 52.92 | valor p < 0,001
-
-######## VERIFICAÇÃO: SEM O 1% MAIS DEMORADO (acima de 46 dias) ########
-              2017     2018
-n         21840.00 52231.00
-media        11.70    11.65
-mediana      10.35     9.38
-variancia    44.87    63.20
-desvio        6.70     7.95
-minimo        0.53     0.86
-maximo       46.02    46.05
-
-Prazo prometido médio (dias): 25.33 (2017) e 22.73 (2018)
-
--- Média de 2018 igual à de 2017? (teste t) --
-média = 11.6450 | mu0 = 11.7045 | n = 52231 | t = -1.71 | t crítico = 1.96 | valor p = 0.087
--- Variância de 2018 igual à de 2017? (qui-quadrado) --
-s2 = 63.20 | sigma2_0 = 44.87 | n = 52231 | X2 = 73565 | região crítica: X2 < 51598 ou X2 > 52865 | valor p < 0,001
--- Proporção de atrasos de 2018 igual à de 2017? (teste z) --
-p amostral = 0.0681 | p0 = 0.0283 | n = 52231 | z = 54.81 | valor p < 0,001
-
-######## VERIFICAÇÃO: ANOS COMO ESTÃO NA BASE ########
-              2017     2018
-n         43426.00 52777.00
-media        13.03    12.14
-mediana      11.03     9.48
-variancia    92.72    88.91
-desvio        9.63     9.43
-minimo        0.53     0.86
-maximo      209.63   208.35
-
-Prazo prometido médio (dias): 24.68 (2017) e 22.8 (2018)
-
--- Média de 2018 igual à de 2017? (teste t) --
-média = 12.1377 | mu0 = 13.0255 | n = 52777 | t = -21.63 | t crítico = 1.96 | valor p < 0,001
--- Variância de 2018 igual à de 2017? (qui-quadrado) --
-s2 = 88.91 | sigma2_0 = 92.72 | n = 52777 | X2 = 50609 | região crítica: X2 < 52141 ou X2 > 53415 | valor p < 0,001
--- Proporção de atrasos de 2018 igual à de 2017? (teste z) --
-p amostral = 0.0773 | p0 = 0.0565 | n = 52777 | z = 20.68 | valor p < 0,001
+========== SLIDE 13 - Conclusões ==========
+Pedidos dentro do prazo: 93,23% 
+Taxa de atraso: 6,77% (acima da referência de 5%)
+O tempo de entrega não segue a normal.
+De 2017 para 2018 o atraso mais que dobrou, sem mudança detectada na média.
+Os valores extremos invertem o resultado do teste de variância.

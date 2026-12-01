@@ -26,25 +26,25 @@ Analisar dados reais de entregas para medir o tempo de entrega e a taxa de atras
 
 É preciso ter o R instalado (a análise foi feita na versão 4.6.2). Nenhum pacote adicional é necessário.
 
-Com o CSV na pasta `dados/`, execute na raiz do repositório:
+O script tem um bloco para cada slide da apresentação. Com o CSV na pasta `dados/`, execute na raiz do repositório:
 
 ```bash
 Rscript scripts/analise_entregas.R dados/olist_orders_dataset.csv resultados
 ```
 
-No RStudio, também é possível abrir o script, clicar em **Source** e selecionar o CSV. Nesse caso, a pasta `resultados` é criada ao lado do arquivo escolhido.
+No R ou no RStudio, também é possível digitar `source(file.choose(), encoding = "UTF-8")`, escolher o script e depois o CSV. Os resultados aparecem na tela, e uma cópia vai para a pasta `resultados`, criada ao lado do CSV.
 
 ## Construção do projeto
 
 1. **Escolha da base.** Era necessário ter, para cada pedido, a data prometida e a data real de entrega.
 2. **Seleção dos pedidos.** Entram os pedidos com situação `delivered`, as três datas preenchidas e entrega posterior à compra: 96.470 de 99.441.
 3. **Variáveis criadas.** Tempo de entrega (dias entre compra e entrega), prazo prometido (dias entre compra e data prevista) e atraso (entrega em dia posterior ao previsto).
-4. **Descrição.** Média, mediana, variância, desvio-padrão, mínimo, máximo, intervalos de confiança e quatro gráficos.
+4. **Descrição.** Média, mediana, variância, desvio-padrão, mínimo, máximo, intervalo de confiança da taxa de atraso e três gráficos.
 5. **Comparação com o modelo normal.** Proporção de valores a até 1, 2 e 3 desvios-padrão da média.
 6. **Testes de hipótese**, com α = 0,05, todos para uma amostra:
    - z para uma proporção: taxa de atraso contra 5%, referência adotada no projeto e não uma meta da empresa;
    - t para uma média, qui-quadrado para uma variância e z para uma proporção: 2018 contra os valores de 2017, tratados como referência. Como 2018 vai só até agosto, a comparação usa janeiro a agosto nos dois anos.
-7. **Verificação.** As comparações foram repetidas com os anos como estão na base e sem o 1% de entregas mais demoradas, além de outra referência de atraso (7%).
+7. **Verificação.** O teste de variância foi repetido sem o 1% de entregas mais demoradas, e a taxa de atraso foi testada também contra 7%.
 
 A análise se limita ao conteúdo dos materiais da disciplina.
 
@@ -78,17 +78,13 @@ A saída completa está em [`resultados/resultados.txt`](resultados/resultados.t
 - De janeiro a agosto, não se detectou mudança no tempo médio, mas a mediana caiu de 10,44 para 9,48 dias.
 - A taxa de atraso mais que dobrou, enquanto o prazo prometido médio caiu de 25,38 para 22,80 dias. Isso não demonstra causa.
 - **O teste de variância muda de direção por causa dos extremos.** Com todos os pedidos, 2018 variou menos (90,80 para 88,91). Sem o 1% mais demorado, variou mais (44,87 para 63,20). Como o teste supõe normalidade, o valor p pequeno não garante a conclusão.
-- Comparar 2017 inteiro com 2018 até agosto indicaria queda no tempo médio, efeito que desaparece quando se usam os mesmos meses.
 - A conclusão sobre atraso depende da referência: contra 7%, a hipótese nula não seria rejeitada.
-- Contando atraso a partir da 0h do dia previsto, a taxa seria de 8,11%.
 
 ![Histograma do tempo de entrega](resultados/1_histograma.png)
 
 ![Dados e modelo normal](resultados/2_histograma_normal.png)
 
-![Tempo de entrega, janeiro a agosto de cada ano](resultados/3_histograma_ano.png)
-
-![Taxa de atraso por mês](resultados/4_atraso_mensal.png)
+![Taxa de atraso por mês](resultados/3_atraso_mensal.png)
 
 ## Limitações
 
