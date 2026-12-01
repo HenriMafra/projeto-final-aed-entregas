@@ -1,0 +1,15 @@
+"arquivo","bytes","md5","linhas"
+"meituan/all_waybill_info_meituan_0322.csv",121698401,"2ec71ba7efe1467815c139c7cc5af03a",654343
+"meituan/courier_wave_info_meituan.csv",12713132,"da23c188d094f75acd15ee36c897f0ec",206748
+"meituan/dispatch_rider_meituan.csv",4218198,"3d719442ee71cdabb38dcc6cf0db6412",62044
+"meituan/dispatch_waybill_meituan.csv",510861,"fc44338657c2a92db54bb2041a5ed050",15921
+"meituan/License.txt",1961,"0dd6917d935a81e0dfa10d3f44a66668",NA
+"olist/olist_customers_dataset.csv",9033957,"8a2c4244856aab4bde3b8ed81f8ca251",99441
+"olist/olist_geolocation_dataset.csv",61273883,"6d8464e41c8e2013955e437b6b4fafbd",1000163
+"olist/olist_order_items_dataset.csv",15438671,"f4fa76976662e9cba0633f9e49ed2645",112650
+"olist/olist_order_payments_dataset.csv",5777138,"75ce0c041d18e5f250c5cea9a8042944",103886
+"olist/olist_order_reviews_dataset.csv",14451670,"914066be00d2db0c3d857f071cff1688",99224
+"olist/olist_orders_dataset.csv",17654914,"8bd60e55c1ca229d9f70b62f3e72f22c",99441
+"olist/olist_products_dataset.csv",2379446,"e935401104a3669223b83c9a01fdf5ca",32951
+"olist/olist_sellers_dataset.csv",174703,"5b22c02facdf842d6c0aea36e1849018",3095
+"olist/product_category_name_translation.csv",2613,"4196d142e8f2b9697521fc50c97f626b",71

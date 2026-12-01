@@ -14,6 +14,7 @@ Analisar dados reais de entregas para medir o tempo de entrega e a taxa de atras
 |---|---|
 | [`docs/`](docs) | [Documento do projeto](docs/Projeto_Final_AED.pdf) e [apresentação](docs/Apresentacao.pdf) |
 | [`scripts/`](scripts) | Código em R |
+| [`medalhao/`](medalhao) | Ampliação exploratória: camadas bronze, prata e ouro, com Olist completa e Meituan |
 | [`resultados/`](resultados) | Saída dos testes e gráficos gerados pelo script |
 | [`dados/`](dados) | Instruções para obter a base (o CSV não é versionado) |
 
@@ -102,6 +103,12 @@ Nos três primeiros testes da tabela (binomial e Shapiro-Wilk), p &lt; 0,001. A 
 - R CORE TEAM. *R: a language and environment for statistical computing*. Versão 4.6.2. Vienna: R Foundation for Statistical Computing, 2026.
 - SHAPIRO, S. S.; WILK, M. B. An analysis of variance test for normality (complete samples). *Biometrika*, v. 52, n. 3-4, p. 591-611, 1965.
 - WELCH, B. L. The generalization of "Student's" problem when several different population variances are involved. *Biometrika*, v. 34, n. 1-2, p. 28-35, 1947.
+
+## Ampliação exploratória
+
+Além da análise principal, a pasta [`medalhao/`](medalhao) organiza todos os arquivos da Olist e os dados de entrega de refeições da Meituan em camadas bronze, prata e ouro, com catálogo de anomalias e análises adicionais. Ela não substitui o projeto principal.
+
+*This research was supported by data provided by Meituan.*
 
 ## Uso de IA e ferramentas
 

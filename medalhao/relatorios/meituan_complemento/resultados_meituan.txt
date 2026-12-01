@@ -1,0 +1,232 @@
+Despachos na base: 654343 | entregues: 568545 | agendados retirados: 22181 | fora do período: 14 | usados: 546350 
+
+== Tempo de entrega (min) ==
+         n      media    mediana     desvio     minimo         q1         q3 
+ 546350.00      29.65      27.90      12.14       1.97      20.95      36.65 
+    maximo assimetria 
+    645.42       1.85 
+
+== Prazo prometido (min) ==
+         n      media    mediana     desvio     minimo         q1         q3 
+ 546350.00      37.83      35.08       9.33      30.00      30.20      42.22 
+    maximo assimetria 
+    425.10       2.24 
+
+== Minutos de atraso, só atrasados ==
+         n      media    mediana     desvio     minimo         q1         q3 
+  80735.00       4.82       3.28       7.18       0.02       1.43       6.00 
+    maximo assimetria 
+    590.28      19.49 
+
+== Folga média quando chega no prazo (min) ==
+[1] 10.43
+
+== H0: taxa de atraso <= 5% ==
+
+	Exact binomial test
+
+data:  sum(d$atrasado) and nrow(d)
+number of successes = 80735, number of trials = 546350, p-value <
+2.2e-16
+alternative hypothesis: true probability of success is greater than 0.05
+95 percent confidence interval:
+ 0.1469823 1.0000000
+sample estimates:
+probability of success 
+             0.1477716 
+
+
+== Taxa de atraso, IC de 95% ==
+[1] 0.1468315 0.1487153
+attr(,"conf.level")
+[1] 0.95
+
+== Atraso acima de 5 minutos ==
+[1] 0.0485
+
+== Taxa de atraso incluindo agendados ==
+[1] 0.1501
+
+== Normalidade ==
+
+	Shapiro-Wilk normality test
+
+data:  amostra
+W = 0.96049, p-value < 2.2e-16
+
+
+	Shapiro-Wilk normality test
+
+data:  log(amostra)
+W = 0.99244, p-value = 1.166e-15
+
+
+== Por dia ==
+           pedidos mediana atraso
+2022-10-17   64300   27.45 0.1315
+2022-10-18   66295   27.67 0.1545
+2022-10-19   65871   27.18 0.1462
+2022-10-20   65983   27.45 0.1437
+2022-10-21   69278   28.48 0.1575
+2022-10-22   74850   28.33 0.1494
+2022-10-23   75057   28.97 0.1642
+2022-10-24   64716   27.48 0.1315
+
+== Fim de semana com o DIA como unidade (8 dias) ==
+
+	Wilcoxon rank sum exact test
+
+data:  atrasado by grupo
+W = 2, p-value = 0.2857
+alternative hypothesis: true location shift is not equal to 0
+
+
+######## DIA ÚTIL x FIM DE SEMANA ########
+            dia util fim de semana
+n          396443.00     149907.00
+media          29.34         30.45
+mediana        27.62         28.65
+desvio         12.00         12.47
+minimo          1.97          2.42
+q1             20.73         21.57
+q3             36.28         37.60
+maximo        645.42        597.03
+assimetria      1.70          2.20
+
+Taxa de atraso:
+     dia util fim de semana 
+       0.1444        0.1568 
+
+-- Teste F --
+
+	F test to compare two variances
+
+data:  tempo by grupo
+F = 0.92663, num df = 396442, denom df = 149906, p-value < 2.2e-16
+alternative hypothesis: true ratio of variances is not equal to 1
+95 percent confidence interval:
+ 0.9188644 0.9344397
+sample estimates:
+ratio of variances 
+         0.9266268 
+
+-- Fligner-Killeen --
+
+	Fligner-Killeen test of homogeneity of variances
+
+data:  tempo by grupo
+Fligner-Killeen:med chi-squared = 144.69, df = 1, p-value < 2.2e-16
+
+Escore médio de dispersão:
+     dia util fim de semana 
+        0.792         0.814 
+
+-- t de Welch --
+
+	Welch Two Sample t-test
+
+data:  tempo by grupo
+t = -29.503, df = 261233, p-value < 2.2e-16
+alternative hypothesis: true difference in means between group dia util and group fim de semana is not equal to 0
+95 percent confidence interval:
+ -1.177314 -1.030631
+sample estimates:
+     mean in group dia util mean in group fim de semana 
+                   29.34343                    30.44740 
+
+-- Mann-Whitney --
+
+	Wilcoxon rank sum test with continuity correction
+
+data:  tempo by grupo
+W = 2.8184e+10, p-value < 2.2e-16
+alternative hypothesis: true location shift is not equal to 0
+
+-- Proporção de atrasos --
+
+	2-sample test for equality of proportions with continuity correction
+
+data:  table(z$grupo, factor(z$atrasado, levels = c(TRUE, FALSE)))
+X-squared = 133.93, df = 1, p-value < 2.2e-16
+alternative hypothesis: two.sided
+95 percent confidence interval:
+ -0.01460277 -0.01031101
+sample estimates:
+   prop 1    prop 2 
+0.1443537 0.1568106 
+
+
+######## SEM O 1% MAIS DEMORADO ########
+            dia util fim de semana
+n          392815.00     148074.00
+media          28.94         29.91
+mediana        27.48         28.48
+desvio         11.10         11.27
+minimo          1.97          2.42
+q1             20.67         21.48
+q3             35.98         37.17
+maximo         63.28         63.28
+assimetria      0.53          0.49
+
+Taxa de atraso:
+     dia util fim de semana 
+       0.1385        0.1488 
+
+-- Teste F --
+
+	F test to compare two variances
+
+data:  tempo by grupo
+F = 0.97125, num df = 392814, denom df = 148073, p-value = 1.209e-11
+alternative hypothesis: true ratio of variances is not equal to 1
+95 percent confidence interval:
+ 0.9630696 0.9794887
+sample estimates:
+ratio of variances 
+         0.9712524 
+
+-- Fligner-Killeen --
+
+	Fligner-Killeen test of homogeneity of variances
+
+data:  tempo by grupo
+Fligner-Killeen:med chi-squared = 68.876, df = 1, p-value < 2.2e-16
+
+Escore médio de dispersão:
+     dia util fim de semana 
+        0.794         0.809 
+
+-- t de Welch --
+
+	Welch Two Sample t-test
+
+data:  tempo by grupo
+t = -28.299, df = 263054, p-value < 2.2e-16
+alternative hypothesis: true difference in means between group dia util and group fim de semana is not equal to 0
+95 percent confidence interval:
+ -1.035528 -0.901380
+sample estimates:
+     mean in group dia util mean in group fim de semana 
+                   28.93713                    29.90558 
+
+-- Mann-Whitney --
+
+	Wilcoxon rank sum test with continuity correction
+
+data:  tempo by grupo
+W = 2.7644e+10, p-value < 2.2e-16
+alternative hypothesis: true location shift is not equal to 0
+
+-- Proporção de atrasos --
+
+	2-sample test for equality of proportions with continuity correction
+
+data:  table(z$grupo, factor(z$atrasado, levels = c(TRUE, FALSE)))
+X-squared = 93.766, df = 1, p-value < 2.2e-16
+alternative hypothesis: two.sided
+95 percent confidence interval:
+ -0.012406631 -0.008176797
+sample estimates:
+   prop 1    prop 2 
+0.1385258 0.1488175 
+

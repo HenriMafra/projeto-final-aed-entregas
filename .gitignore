@@ -2,3 +2,8 @@ dados/*.csv
 .Rhistory
 .RData
 .Rproj.user/
+dados/bronze/
+dados/silver/
+dados/gold/
+*.rds
+*.zip
